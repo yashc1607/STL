@@ -1,6 +1,7 @@
 #pragma once
 #include <iostream>
 #include <initializer_list>
+#include <memory>
 
 using namespace std;
 
@@ -8,7 +9,9 @@ template <typename T> class Vector
 {
 private:
 	int m_size;
-	T* m_data;
+	//T* m_data;
+	unique_ptr<T[]> m_data;
+
 
 public:
 	Vector() : m_size(0), m_data(nullptr) {
@@ -20,7 +23,8 @@ public:
 		m_size = data.size();
 		cout << "size allocated: " << m_size << endl;
 
-		m_data = new T[m_size];
+		m_data = make_unique<T[]>(m_size);
+		//m_data = new T[m_size];
 		int idx = 0;
 		for (T value : data)
 		{
@@ -30,7 +34,7 @@ public:
 
 	~Vector()
 	{
-		delete[]m_data;
+		m_size = 0;
 	}
 
 	void display();
