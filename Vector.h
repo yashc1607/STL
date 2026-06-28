@@ -60,12 +60,14 @@ template<typename T>
 void Vector<T>::push_back(T value)
 {
 	cout << "pushing value:" << value << " into vector\n";
-	T *new_mdata = new T[m_size + 1];
-	for (int idx = 0; idx < m_size; idx++)
+	unique_ptr<T[]> temp_mdata = make_unique<T[]>(m_size + 1);
+
+	for(int idx = 0; idx < m_size; idx++)
 	{
-		new_mdata[idx] = m_data[idx];
+		temp_mdata[idx] = move(m_data[idx]);
 	}
-	new_mdata[m_size++] = value;
-	delete[]m_data;
-	m_data = new_mdata;
+	cout << m_data[0];
+	temp_mdata[m_size++] = value;
+
+	m_data = move(temp_mdata);
 }
