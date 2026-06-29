@@ -41,6 +41,14 @@ public:
 	void display();
 	void pop_back();
 	void push_back(T value);
+	void insert(int pos, T value);
+	void clear();
+	int begin();
+	int end();
+	bool checkSegFault(int pos);
+	template<typename T, typename... Args>
+	bool checkSegFault(int pos, Args... remArgs);
+	void erase(int s_pos, int e_pos);
 };
 
 template<typename T>
@@ -86,6 +94,61 @@ void Vector<T>::pop_back()
 {
 	if (m_size)
 	{
-		m_data[--m_size] = 0;
+		m_data[--m_size] = T();
 	}
+}
+
+template<typename T>
+void Vector<T>::insert(int pos, T value)
+{
+	if (m_size == m_capacity)
+	{
+		m_capacity = (m_capacity == 0) ? 1 : m_capacity * 2;
+	}
+	unique_ptr<T[]> temp_mdata = make_unique<T[]>(m_capacity);
+	int idx = 0, tmp_idx = 0;
+	while (idx < m_size) 
+	{
+		if (pos - 1 == tmp_idx)
+		{
+			temp_mdata[tmp_idx++] = value;
+		}
+		temp_mdata[tmp_idx++] = move(m_data[idx++]);
+	}
+	m_size++;
+	m_data = move(temp_mdata);
+	display();
+}
+
+template<typename T>
+void Vector<T>::clear() {
+	if (m_size > 0) {
+		m_size = 0;
+		m_capacity = 0;
+		m_data = nullptr;
+	}
+}
+
+template<typename T, typename... Args>
+bool Vector<T>::checkSegFault(int pos, Args... remArgs)
+{
+
+}
+
+template<typename T>
+bool Vector<T>::checkSegFault(int pos)
+{
+
+}
+
+template<typename T>
+int Vector<T>::begin()
+{
+	return (m_size >= 0) ? 0 : -1;
+}
+
+template<typename T>
+int Vector<T>::end()
+{
+	return (m_size >= 0) ? m_size - 1 : -1;
 }
