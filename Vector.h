@@ -10,11 +10,18 @@ template <typename T> class Vector
 private:
 	int m_size;
 	int m_capacity;
+	T* m_begin;
+	T* m_end;
 	unique_ptr<T[]> m_data;
+	void updatePos();
+	bool checkSegFault(int pos);
+	template<typename Next, typename... Args>
+	bool checkSegFault(int pos, Next nextval, Args... remArgs);
+
 
 
 public:
-	Vector() : m_size(0), m_capacity(0), m_data(nullptr) {
+	Vector() : m_size(0), m_capacity(0), m_begin(nullptr), m_end(nullptr), m_data(nullptr) {
 		cout << "default constructor called with size 0 and data nullptr.\n";
 	}
 
@@ -31,11 +38,14 @@ public:
 		{
 			m_data[idx++] = value;
 		}
+		updatePos();
 	}
 
 	~Vector()
 	{
 		m_size = 0;
+		m_begin = nullptr;
+		m_end = nullptr;
 	}
 
 	void display();
@@ -45,10 +55,8 @@ public:
 	void clear();
 	int begin();
 	int end();
-	bool checkSegFault(int pos);
-	template<typename T, typename... Args>
-	bool checkSegFault(int pos, Args... remArgs);
 	void erase(int s_pos, int e_pos);
+	
 };
 
 template<typename T>
@@ -87,6 +95,8 @@ void Vector<T>::push_back(T value)
 		m_data = move(temp_mdata);
 	}
 	m_data[m_size++] = value;
+	updatePos();
+
 }
 
 template<typename T>
@@ -95,6 +105,7 @@ void Vector<T>::pop_back()
 	if (m_size)
 	{
 		m_data[--m_size] = T();
+		updatePos();
 	}
 }
 
@@ -117,6 +128,7 @@ void Vector<T>::insert(int pos, T value)
 	}
 	m_size++;
 	m_data = move(temp_mdata);
+	updatePos();
 	display();
 }
 
@@ -126,11 +138,13 @@ void Vector<T>::clear() {
 		m_size = 0;
 		m_capacity = 0;
 		m_data = nullptr;
+		updatePos();
 	}
 }
 
-template<typename T, typename... Args>
-bool Vector<T>::checkSegFault(int pos, Args... remArgs)
+template<typename T>
+template<typename Next, typename... Args>
+bool Vector<T>::checkSegFault(int pos, Next nextval, Args... remArgs)
 {
 
 }
@@ -144,11 +158,26 @@ bool Vector<T>::checkSegFault(int pos)
 template<typename T>
 int Vector<T>::begin()
 {
-	return (m_size >= 0) ? 0 : -1;
+	return m_begin;
 }
 
 template<typename T>
 int Vector<T>::end()
 {
-	return (m_size >= 0) ? m_size - 1 : -1;
+	return m_end;
+}
+
+template<typename T>
+void Vector<T>::updatePos()
+{
+	if (m_size > 0)
+	{
+		m_begin = &m_data[0];
+		m_end = &m_data[m_size - 1];
+	}
+	else
+	{
+		m_begin = nullptr;
+		m_end = nullptr;
+	}
 }
