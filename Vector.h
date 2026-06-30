@@ -53,8 +53,8 @@ public:
 	void push_back(T value);
 	void insert(int pos, T value);
 	void clear();
-	int begin();
-	int end();
+	T* begin();
+	T* end();
 	void erase(int s_pos, int e_pos);
 	
 };
@@ -156,13 +156,13 @@ bool Vector<T>::checkSegFault(int pos)
 }
 
 template<typename T>
-int Vector<T>::begin()
+T* Vector<T>::begin()
 {
 	return m_begin;
 }
 
 template<typename T>
-int Vector<T>::end()
+T* Vector<T>::end()
 {
 	return m_end;
 }
@@ -173,7 +173,7 @@ void Vector<T>::updatePos()
 	if (m_size > 0)
 	{
 		m_begin = &m_data[0];
-		m_end = &m_data[m_size - 1];
+		m_end = &m_data[m_size];
 	}
 	else
 	{
