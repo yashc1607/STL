@@ -15,9 +15,6 @@ private:
 	unique_ptr<T[]> m_data;
 	void updatePos();
 	bool checkSegFault(int pos);
-	template<typename Next, typename... Args>
-	bool checkSegFault(int pos, Next nextval, Args... remArgs);
-
 
 
 public:
@@ -53,9 +50,10 @@ public:
 	void push_back(T value);
 	void insert(int pos, T value);
 	void clear();
-	T* begin();
-	T* end();
-	void erase(int s_pos, int e_pos);
+	inline T* begin();
+	inline T* end();
+	void erase(T* s_pos, T* e_pos = nullptr);
+	inline int size();
 	
 };
 
@@ -65,9 +63,9 @@ void Vector<T>::display()
 	cout << "Display Data.\n";
 	if (m_size)
 	{
-		for (int idx = 0; idx < m_size; ++idx)
+		for (T *idx = begin(); idx < end(); idx++)
 		{
-			cout <<m_data[idx] << " ";
+			cout <<*idx << " ";
 		}
 		cout << endl;
 	}
@@ -96,7 +94,6 @@ void Vector<T>::push_back(T value)
 	}
 	m_data[m_size++] = value;
 	updatePos();
-
 }
 
 template<typename T>
@@ -143,16 +140,13 @@ void Vector<T>::clear() {
 }
 
 template<typename T>
-template<typename Next, typename... Args>
-bool Vector<T>::checkSegFault(int pos, Next nextval, Args... remArgs)
-{
-
-}
-
-template<typename T>
 bool Vector<T>::checkSegFault(int pos)
 {
-
+	if (pos < 0 || pos >= m_size) {
+		throw runtime_error("segmentation fault!\n");
+		return true;
+	}
+	return false;
 }
 
 template<typename T>
@@ -180,4 +174,18 @@ void Vector<T>::updatePos()
 		m_begin = nullptr;
 		m_end = nullptr;
 	}
+}
+
+template<typename T>
+int Vector<T>::size()
+{
+
+	return (end() - begin());
+}
+
+template<typename T>
+void Vector<T>::erase(T* s_pos, T* e_pos)
+{
+	checkSegFault(s_pos);
+	checkSegFault(e_pos);
 }
