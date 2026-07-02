@@ -14,7 +14,7 @@ private:
 	T* m_end;
 	unique_ptr<T[]> m_data;
 	void updatePos();
-	bool checkSegFault(int pos);
+	bool checkSegFault(T* pos);
 
 
 public:
@@ -140,9 +140,9 @@ void Vector<T>::clear() {
 }
 
 template<typename T>
-bool Vector<T>::checkSegFault(int pos)
+bool Vector<T>::checkSegFault(T* pos)
 {
-	if (pos < 0 || pos >= m_size) {
+	if (pos && (pos < begin() || pos > end())) {
 		throw runtime_error("segmentation fault!\n");
 		return true;
 	}
@@ -179,7 +179,7 @@ void Vector<T>::updatePos()
 template<typename T>
 int Vector<T>::size()
 {
-
+	updatePos();
 	return (end() - begin());
 }
 
@@ -188,4 +188,36 @@ void Vector<T>::erase(T* s_pos, T* e_pos)
 {
 	checkSegFault(s_pos);
 	checkSegFault(e_pos);
+	int j = 0;
+	if (!e_pos)
+	{
+		unique_ptr<T[]>temp_data = make_unique<T[]>(size() - 1);
+		for (int i = 0; i < size(); i++)
+		{
+			if (begin() + i == s_pos)
+			{
+				continue;
+			}
+			temp_data[j++] = move(m_data[i]);
+		}
+		m_size--;
+		m_data = move(temp_data);
+	}
+	else
+	{
+		unique_ptr<T[]>temp_data = make_unique<T[]>((size() - (e_pos - s_pos)));
+		int count = 0;
+		for ( int i = 0; i < size(); i++)
+		{
+			if (begin() + i >= s_pos && begin() + i < e_pos)
+			{
+				count++;
+				continue;
+			}
+			temp_data[j++] = move(m_data[i]);
+		}
+		m_size -= count;
+		m_data = move(temp_data);
+	}
+	updatePos();
 }
