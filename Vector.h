@@ -38,12 +38,79 @@ public:
 		updatePos();
 	}
 
-	~Vector()
+	Vector(const Vector &other_vec)
 	{
-		m_size = 0;
-		m_begin = nullptr;
-		m_end = nullptr;
+		m_size = other_vec.m_size;
+		m_capacity = other_vec.m_capacity;
+		cout << "copy called\n";
+		m_data = make_unique<T[]>(m_capacity);
+
+		for (int idx = 0; idx < m_size; idx++)
+		{
+			m_data[idx] = other_vec.m_data[idx];
+		}
+		updatePos();
 	}
+
+	Vector(Vector&& other_vec) noexcept
+	{
+		m_size = other_vec.m_size;
+		m_capacity = other_vec.m_capacity;
+		cout << "move called\n";
+		m_data = move(other_vec.m_data);
+		updatePos();
+		other_vec.m_size = 0;
+		other_vec.m_capacity = 0;
+		other_vec.updatePos();
+	}
+
+	Vector& operator=(const Vector& other_vec)
+	{
+		if (this == &other_vec)
+		{
+			return *this;
+		}
+
+		m_size = other_vec.m_size;
+		m_capacity = other_vec.m_capacity;
+
+		m_data = make_unique<T[]>(m_capacity);
+		for (int idx = 0; idx < m_size; idx++)
+		{
+			m_data[idx] = other_vec.m_data[idx];
+		}
+		updatePos();
+		return *this;
+	}
+
+	Vector& operator=(Vector&& other_vec) noexcept
+	{
+		if (this == &other_vec)
+		{
+			return *this;
+		}
+
+		m_size = other_vec.m_size;
+		m_capacity = other_vec.m_capacity;
+
+		m_data = move(other_vec.m_data);
+		other_vec.m_size = 0;
+		other_vec.m_capacity = 0;
+		other_vec.updatePos();
+		updatePos();
+		return *this;
+	}
+
+	T& operator[](const int idx)
+	{
+		if (idx >= m_size)
+		{
+			throw out_of_range("Index out of range!");
+		}
+		return m_data[idx];
+	}
+
+	~Vector() = default;
 
 	void display();
 	void pop_back();
@@ -54,6 +121,7 @@ public:
 	inline T* end();
 	void erase(T* s_pos, T* e_pos = nullptr);
 	inline int size();
+	void resize(int new_size, int val = 0);
 	
 };
 
@@ -109,6 +177,11 @@ void Vector<T>::pop_back()
 template<typename T>
 void Vector<T>::insert(int pos, T value)
 {
+	if (pos - 1 == size())
+	{
+		push_back(value);
+		return ;
+	}
 	if (m_size == m_capacity)
 	{
 		m_capacity = (m_capacity == 0) ? 1 : m_capacity * 2;
@@ -133,7 +206,6 @@ template<typename T>
 void Vector<T>::clear() {
 	if (m_size > 0) {
 		m_size = 0;
-		m_capacity = 0;
 		m_data = nullptr;
 		updatePos();
 	}
@@ -189,9 +261,9 @@ void Vector<T>::erase(T* s_pos, T* e_pos)
 	checkSegFault(s_pos);
 	checkSegFault(e_pos);
 	int j = 0;
+	unique_ptr<T[]>temp_data = make_unique<T[]>(m_capacity);
 	if (!e_pos)
 	{
-		unique_ptr<T[]>temp_data = make_unique<T[]>(size() - 1);
 		for (int i = 0; i < size(); i++)
 		{
 			if (begin() + i == s_pos)
@@ -201,11 +273,9 @@ void Vector<T>::erase(T* s_pos, T* e_pos)
 			temp_data[j++] = move(m_data[i]);
 		}
 		m_size--;
-		m_data = move(temp_data);
 	}
 	else
 	{
-		unique_ptr<T[]>temp_data = make_unique<T[]>((size() - (e_pos - s_pos)));
 		int count = 0;
 		for ( int i = 0; i < size(); i++)
 		{
@@ -217,7 +287,43 @@ void Vector<T>::erase(T* s_pos, T* e_pos)
 			temp_data[j++] = move(m_data[i]);
 		}
 		m_size -= count;
-		m_data = move(temp_data);
 	}
+	m_data = move(temp_data);
 	updatePos();
+}
+
+template<typename T>
+void Vector<T>::resize(int new_size, int val)
+{
+	if (new_size < 0)
+	{
+		throw runtime_error("length error!");
+	}
+	else if (new_size == 0)
+	{
+		clear();
+	}
+	else 
+	{
+		m_capacity = (m_capacity < new_size) ? new_size * 2 : m_capacity;
+		unique_ptr<T[]> temp_mdata = make_unique<T[]>(m_capacity);
+		for (int idx = 0; idx < new_size; idx++)
+		{
+			cout << "for::"<<idx<<"<"<<size()<<"\n";
+			if(idx < size())
+			{
+				cout << "if\n";
+				temp_mdata[idx] = move(m_data[idx]);
+			}
+			else 
+			{
+				cout << "else\n";
+				temp_mdata[idx] = val;
+			}
+		}
+		m_size = new_size;
+		m_data = move(temp_mdata);
+		updatePos();
+	}
+	
 }
