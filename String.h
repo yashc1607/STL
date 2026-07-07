@@ -59,26 +59,51 @@ public:
 
 	String& operator=(String& str)
 	{
+		std::cout << "copy assignment operator.\n";
 		if (this == &str)
 			return *this;
 
+		_size = str._size;
+		_capacity = str._capacity;
 
+		_data = std::make_unique<char[]>(_capacity);
+		for (int idx = 0; idx <= _size; idx++)
+		{
+			_data[idx] = str._data[idx];
+		}
 
 		return *this;
 	}
 
-	int size();
+	String& operator=(String&& str) noexcept
+	{
+		std::cout << "move assignment operator.\n";
+		if (this == &str)
+			return *this;
+
+		_size = str._size;
+		_capacity = str._capacity;
+
+		_data = std::move(str._data);
+		str._size = 0;
+		str._capacity = 0;
+
+		return *this;
+	}
+
+	size_t size();
 	void display();
 
 	~String() = default;
 };
 
-int String::size()
+size_t String::size()
 {
 	return _size;
 }
 
 void String::display()
 {
+	if(_size>0)
 	std::cout << _data.get() << "\n";
 }
