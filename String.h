@@ -14,7 +14,7 @@ public:
 	{
 		std::cout << "default constructor called.\n";
 	}
-
+	//String a("") or a = ""
 	String(const char* str): _size{0}
 	{
 		std::cout << "parameterized constructor called.\n";
@@ -31,7 +31,7 @@ public:
 		}
 		_data[_size] = '\0';
 	}
-
+	// String b = a;
 	String(const String &str)
 	{
 		std::cout << "copy constructor called.\n";
@@ -44,7 +44,7 @@ public:
 			_data[idx] = str._data[idx];
 		}
 	}
-
+	//String a = move(b);
 	String(String&& str) noexcept
 	{
 		std::cout << "move constructor called.\n";
@@ -56,7 +56,7 @@ public:
 		str._size = 0;
 		str._capacity = 0;
 	}
-
+	//a = b;
 	String& operator=(String& str)
 	{
 		std::cout << "copy assignment operator.\n";
@@ -74,7 +74,7 @@ public:
 
 		return *this;
 	}
-
+	//a = move(b);
 	String& operator=(String&& str) noexcept
 	{
 		std::cout << "move assignment operator.\n";
@@ -89,6 +89,15 @@ public:
 		str._capacity = 0;
 
 		return *this;
+	}
+
+	char& operator[](const int index)
+	{
+		if (index < 0 || index > _size)
+		{
+			throw std::out_of_range("Segmentation Fault!\n");
+		}
+		return _data[index];
 	}
 
 	size_t size();
