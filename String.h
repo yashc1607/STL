@@ -100,22 +100,23 @@ public:
 		return _data[index];
 	}
 
-	String& operator+(String& str)
+	String operator+(const String& str)
 	{
-		this->_capacity = this->_size + str._size + 1;
+		String result;
+		result._size = this->_size + str._size;
+		result._capacity = result._size + 1;
 
-		std::unique_ptr<char[]> temp_data = std::make_unique<char[]>(this->_capacity);
+		result._data = std::make_unique<char[]>(result._capacity);
 		for (int i = 0; i < this->_size; i++)
 		{
-			temp_data[i] = std::move(this->_data[i]);
+			result._data[i] = this->_data[i];
 		}
 		for (int i = 0; i < str._size; i++)
 		{
-			temp_data[this->_size + i] = str._data[i];
+			result._data[this->_size + i] = str._data[i];
 		}
-		this->_size += str._size;
-		this->_data = std::move(temp_data);
-		return *this;
+		result._data[result._size] = '\0';
+		return result;
 	}
 
 	size_t size();
