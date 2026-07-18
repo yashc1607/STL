@@ -10,12 +10,12 @@ private:
 	size_t _capacity;
 
 public:
-	String(): _data{nullptr}, _size{0}, _capacity{0}
+	String() : _data{ nullptr }, _size{ 0 }, _capacity{ 0 }
 	{
 		std::cout << "default constructor called.\n";
 	}
 	//String a("") or a = ""
-	String(const char* str): _size{0}
+	String(const char* str) : _size{ 0 }
 	{
 		std::cout << "parameterized constructor called.\n";
 		while (str[_size] != '\0')
@@ -32,7 +32,7 @@ public:
 		_data[_size] = '\0';
 	}
 	// String b = a;
-	String(const String &str)
+	String(const String& str)
 	{
 		std::cout << "copy constructor called.\n";
 		_size = str._size;
@@ -57,7 +57,7 @@ public:
 		str._capacity = 0;
 	}
 	//a = b;
-	String& operator=(String& str)
+	String& operator=(const String& str)
 	{
 		std::cout << "copy assignment operator.\n";
 		if (this == &str)
@@ -67,7 +67,7 @@ public:
 		_capacity = str._capacity;
 
 		_data = std::make_unique<char[]>(_capacity);
-		for (int idx = 0; idx <= _size; idx++)
+		for (size_t idx = 0; idx <= _size; idx++)
 		{
 			_data[idx] = str._data[idx];
 		}
@@ -102,6 +102,7 @@ public:
 
 	String operator+(const String& str)
 	{
+		std::cout << "operator+ called\n";
 		String result;
 		result._size = this->_size + str._size;
 		result._capacity = result._size + 1;
@@ -119,8 +120,22 @@ public:
 		return result;
 	}
 
+	bool operator==(const String& str) const
+	{
+		if (this == &str)
+			return true;
+		if (_size != str._size) 
+			return false;
+		for (size_t i = 0; i < _size; ++i)
+		{
+			if (_data[i] != str._data[i]) return false;
+		}
+		return true;
+	}
+
 	size_t size();
 	void display();
+	void append(String const &newStr);
 
 	~String() = default;
 };
@@ -132,6 +147,11 @@ size_t String::size()
 
 void String::display()
 {
-	if(_size>0)
-	std::cout << _data.get() << "\n";
+	if (_size > 0)
+		std::cout << _data.get() << "\n";
+}
+
+void String::append(String const &str)
+{
+	*this = *this + str;
 }
