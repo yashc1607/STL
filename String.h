@@ -143,7 +143,7 @@ public:
 	size_t size();
 	void display();
 	void append(String const &newStr);
-	int find(String const &str)const;
+	int find(String const &str, int startPos = 0)const;
 
 	~String() = default;
 };
@@ -164,12 +164,12 @@ void String::append(String const &str)
 	*this = *this + str;
 }
 
-int String::find(String const& str)const
+int String::find(String const& str, int startPos)const
 {
 	int result = -1;
 	if (str._size > 0 && this->_size > 0)
 	{
-		for (int i = 0; i < this->_size - str._size + 1 ; i++)
+		for (int i = startPos; i < this->_size - str._size + 1 ; i++)
 		{
 			int j = 0;
 			for (; j < str._size; j++)
