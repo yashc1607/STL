@@ -120,6 +120,13 @@ public:
 		return result;
 	}
 
+	String operator+=(const String& str)
+	{
+		std::cout << "operator+= called\n";
+		*this = *this +str;
+		return *this;
+	}
+
 	bool operator==(const String& str) const
 	{
 		if (this == &str)
@@ -136,6 +143,7 @@ public:
 	size_t size();
 	void display();
 	void append(String const &newStr);
+	int find(String const &str)const;
 
 	~String() = default;
 };
@@ -154,4 +162,29 @@ void String::display()
 void String::append(String const &str)
 {
 	*this = *this + str;
+}
+
+int String::find(String const& str)const
+{
+	int result = -1;
+	if (str._size > 0 && this->_size > 0)
+	{
+		for (int i = 0; i < this->_size - str._size + 1 ; i++)
+		{
+			int j = 0;
+			for (; j < str._size; j++)
+			{
+				if (str._data[j] != this->_data[i + j])
+				{
+					break;
+				}
+			}
+			if (j == str._size)
+			{
+				result = i;
+				break;
+			}
+		}
+	}
+	return result;
 }
