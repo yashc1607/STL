@@ -145,6 +145,8 @@ public:
 	void append(String const &newStr);
 	int find(String const &str, int startPos = 0)const;
 	String substr(int pos, int len = 0)const;
+	char* begin()const;
+	char* end()const;
 
 	~String() = default;
 };
@@ -221,4 +223,20 @@ String String::substr(int pos, int len)const
 	result._size = newSize;
 	result._capacity = newCapacity;
 	return result;
+}
+
+char* String::begin()const
+{
+	if (_size > 0)
+	{
+		return &_data[0];
+	}
+}
+
+char* String::end()const
+{
+	if (_size > 0)
+	{
+		return &_data[0] + _size - 1;
+	}
 }
