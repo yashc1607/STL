@@ -10,8 +10,10 @@ private:
 	size_t _capacity;
 
 public:
-	String() : _data{ nullptr }, _size{ 0 }, _capacity{ 0 }
+	String() : _size{ 0 }, _capacity{ 1 }
 	{
+		_data = std::make_unique<char[]>(_capacity);
+		_data[0] = '\0';
 		std::cout << "default constructor called.\n";
 	}
 	//String a("") or a = ""
@@ -145,8 +147,8 @@ public:
 	void append(String const &newStr);
 	int find(String const &str, int startPos = 0)const;
 	String substr(int pos, int len = 0)const;
-	char* begin()const;
-	char* end()const;
+	const char* begin()const;
+	const char* end()const;
 
 	~String() = default;
 };
@@ -225,18 +227,12 @@ String String::substr(int pos, int len)const
 	return result;
 }
 
-char* String::begin()const
+const char* String::begin()const
 {
-	if (_size > 0)
-	{
-		return &_data[0];
-	}
+	return &_data[0];
 }
 
-char* String::end()const
+const char* String::end()const
 {
-	if (_size > 0)
-	{
-		return &_data[0] + _size - 1;
-	}
+	return &_data[0] + _size;
 }
