@@ -144,6 +144,7 @@ public:
 	void display();
 	void append(String const &newStr);
 	int find(String const &str, int startPos = 0)const;
+	String substr(int pos, int len = 0)const;
 
 	~String() = default;
 };
@@ -186,5 +187,38 @@ int String::find(String const& str, int startPos)const
 			}
 		}
 	}
+	return result;
+}
+
+String String::substr(int pos, int len)const
+{
+	int newSize = 0, newCapacity = 1;
+	String result;
+	if (pos == this->_size)
+	{
+		result._data = std::make_unique<char[]>(1);
+	}
+	else if (pos > this->_size)
+	{
+		throw std::out_of_range("Position out of range!\n");
+	}
+	else
+	{
+		newSize = (this->_size - pos);
+		if (!len)
+		{
+			len = this->_size;
+		}
+		newSize = (newSize > len) ? len : newSize;
+		newCapacity = newSize + 1;
+		result._data = std::make_unique<char[]>(newCapacity);
+		for (int idx = 0; idx < newSize; idx++)
+		{
+			result._data[idx] = this->_data[idx + pos];
+		}
+	}
+	result._data[newSize] = '\0';
+	result._size = newSize;
+	result._capacity = newCapacity;
 	return result;
 }
